@@ -5,12 +5,23 @@ import ApplicationsToolbar from './ApplicationsToolbar'
 import { applicationLabel, formatDate, analysisState } from './applicationUtils'
 import { statusLabel } from '../../lib/status'
 import { applyView, isFiltered, sanitizeView, DEFAULT_VIEW, NO_FIT } from '../../lib/applicationView'
+import { downloadExport, EXPORT_FORMATS } from '../../lib/exportApplications'
 
 // Remembered per browser: which order you like to read the list in is a
 // preference of this device, not a fact about your applications worth a
 // database row. Read defensively — storage can be missing, blocked, or hold
 // a view from an older release (see sanitizeView).
 const VIEW_KEY = 'cvm.applications.view'
+const EXPORT_FORMAT_KEY = 'cvm.applications.exportFormat'
+
+function loadExportFormat() {
+    try {
+        const saved = localStorage.getItem(EXPORT_FORMAT_KEY)
+        return EXPORT_FORMATS.some(f => f.value === saved) ? saved : EXPORT_FORMATS[0].value
+    } catch {
+        return EXPORT_FORMATS[0].value
+    }
+}
 
 function loadView() {
     try {
@@ -71,6 +82,25 @@ export default function ApplicationsPanel({ applications = [], onNew, onSelect, 
         return c
     }, [applications])
 
+    // Export what the list shows, minus anything still being analysed: those
+    // have no row on the server yet and nothing built to export.
+    const exportable = useMemo(() => shown.filter(app => analysisState(app) !== 'pending'), [shown])
+    const [exportError, setExportError] = useState(null)
+    const [exportFormat, setExportFormat] = useState(loadExportFormat)
+    function chooseExportFormat(format) {
+        setExportFormat(format)
+        try { localStorage.setItem(EXPORT_FORMAT_KEY, format) } catch { /* storage blocked — the choice still holds for now */ }
+    }
+    function handleExport() {
+        setExportError(null)
+        try {
+            downloadExport(exportable, effectiveView, exportFormat)
+        } catch (err) {
+            console.error('Export failed', err)
+            setExportError('Could not build the export. Try again, or narrow the filters.')
+        }
+    }
+
     const filtered = isFiltered(effectiveView)
     const showToolbar = applications.length >= TOOLBAR_MIN || filtered
     const clear = () => setView(v => ({ ...DEFAULT_VIEW, sort: v.sort }))
@@ -82,16 +112,45 @@ export default function ApplicationsPanel({ applications = [], onNew, onSelect, 
                     Applications
                     {applications.length > 0 && <span className="count">{applications.length}</span>}
                 </h2>
-                <button
-                    type="button"
-                    className="btn btn-primary"
-                    onClick={onNew}
-                    disabled={blocked}
-                    title={disabledReason ?? undefined}
-                >
-                    Job Application
-                </button>
+                <span className="panel-head-actions">
+                    {applications.length > 0 && (
+                        <span className="export-control">
+                            <select
+                                className="apps-select"
+                                aria-label="Export format"
+                                value={exportFormat}
+                                onChange={e => chooseExportFormat(e.target.value)}
+                            >
+                                {EXPORT_FORMATS.map(f => <option key={f.value} value={f.value}>{f.label}</option>)}
+                            </select>
+                            <button
+                                type="button"
+                                className="btn"
+                                onClick={handleExport}
+                                disabled={exportable.length === 0}
+                                title={exportable.length === 0
+                                    ? 'Nothing shown to export'
+                                    : exportFormat === 'csv'
+                                        ? `One row per application shown: job description, resume and fit (${exportable.length})`
+                                        : `A folder per application shown, with its job description and resume (${exportable.length})`}
+                            >
+                                Export {exportable.length}
+                            </button>
+                        </span>
+                    )}
+                    <button
+                        type="button"
+                        className="btn btn-primary"
+                        onClick={onNew}
+                        disabled={blocked}
+                        title={disabledReason ?? undefined}
+                    >
+                        Job Application
+                    </button>
+                </span>
             </header>
+
+            {exportError && <p className="apps-blocked" role="alert">{exportError}</p>}
 
             {blocked && (
                 <p className="apps-blocked">{disabledReason}</p>

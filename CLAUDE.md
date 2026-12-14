@@ -298,6 +298,16 @@ The row is written only once the analysis exists, so `fit_level IS NULL` never
 appears. `job_application_status` is the user's lifecycle (draft → applied → …),
 not a processing state.
 
+**Export** is client-side (`src/lib/exportApplications.js`, `src/lib/zip.js`):
+the applications list's Export button downloads whatever the current filters
+show, as CSV (one row per application: company, role, stage, added, fit,
+fit_rationale, job_description, application — the resume as Markdown) or ZIP
+(`index.csv` plus one folder per application with `job-description.txt`,
+`resume.md` and `resume.yaml` for RenderCV). The chosen format is remembered
+per browser. The list's
+filters *are* the export's filters; no server call, no new endpoint. The ZIP
+writer is stored-only and dependency-free on purpose.
+
 `DELETE /job-application?id=…` removes one for good (no soft delete). A lead it
 was started from is unlinked by `ON DELETE SET NULL` and shows as not applied
 to again. The UI never offers delete while the analysis is running: the row
