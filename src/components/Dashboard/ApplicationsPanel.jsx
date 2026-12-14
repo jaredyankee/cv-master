@@ -5,6 +5,7 @@ import ApplicationsToolbar from './ApplicationsToolbar'
 import { applicationLabel, formatDate, analysisState } from './applicationUtils'
 import { statusLabel } from '../../lib/status'
 import { applyView, isFiltered, sanitizeView, DEFAULT_VIEW, NO_FIT } from '../../lib/applicationView'
+import { downloadExport } from '../../lib/exportApplications'
 
 // Remembered per browser: which order you like to read the list in is a
 // preference of this device, not a fact about your applications worth a
@@ -71,6 +72,20 @@ export default function ApplicationsPanel({ applications = [], onNew, onSelect, 
         return c
     }, [applications])
 
+    // Export what the list shows, minus anything still being analysed: those
+    // have no row on the server yet and nothing built to export.
+    const exportable = useMemo(() => shown.filter(app => analysisState(app) !== 'pending'), [shown])
+    const [exportError, setExportError] = useState(null)
+    function handleExport() {
+        setExportError(null)
+        try {
+            downloadExport(exportable, effectiveView)
+        } catch (err) {
+            console.error('Export failed', err)
+            setExportError('Could not build the export. Try again, or narrow the filters.')
+        }
+    }
+
     const filtered = isFiltered(effectiveView)
     const showToolbar = applications.length >= TOOLBAR_MIN || filtered
     const clear = () => setView(v => ({ ...DEFAULT_VIEW, sort: v.sort }))
@@ -82,16 +97,33 @@ export default function ApplicationsPanel({ applications = [], onNew, onSelect, 
                     Applications
                     {applications.length > 0 && <span className="count">{applications.length}</span>}
                 </h2>
-                <button
-                    type="button"
-                    className="btn btn-primary"
-                    onClick={onNew}
-                    disabled={blocked}
-                    title={disabledReason ?? undefined}
-                >
-                    Job Application
-                </button>
+                <span className="panel-head-actions">
+                    {applications.length > 0 && (
+                        <button
+                            type="button"
+                            className="btn"
+                            onClick={handleExport}
+                            disabled={exportable.length === 0}
+                            title={exportable.length
+                                ? `Download the job descriptions and resumes of the ${exportable.length} shown as a ZIP`
+                                : 'Nothing shown to export'}
+                        >
+                            Export {exportable.length}
+                        </button>
+                    )}
+                    <button
+                        type="button"
+                        className="btn btn-primary"
+                        onClick={onNew}
+                        disabled={blocked}
+                        title={disabledReason ?? undefined}
+                    >
+                        Job Application
+                    </button>
+                </span>
             </header>
+
+            {exportError && <p className="apps-blocked" role="alert">{exportError}</p>}
 
             {blocked && (
                 <p className="apps-blocked">{disabledReason}</p>
