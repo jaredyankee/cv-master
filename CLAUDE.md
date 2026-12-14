@@ -300,8 +300,11 @@ not a processing state.
 
 **Export** is client-side (`src/lib/exportApplications.js`, `src/lib/zip.js`):
 the applications list's Export button downloads whatever the current filters
-show as a ZIP — `index.csv` plus one folder per application with
-`job-description.txt`, `resume.md` and `resume.yaml` (RenderCV). The list's
+show, as CSV (one row per application: company, role, stage, added, fit,
+fit_rationale, job_description, application — the resume as Markdown) or ZIP
+(`index.csv` plus one folder per application with `job-description.txt`,
+`resume.md` and `resume.yaml` for RenderCV). The chosen format is remembered
+per browser. The list's
 filters *are* the export's filters; no server call, no new endpoint. The ZIP
 writer is stored-only and dependency-free on purpose.
 

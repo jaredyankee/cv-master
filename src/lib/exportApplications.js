@@ -1,6 +1,11 @@
 /**
- * Exporting applications: the job description and built resume of each, one
- * folder per application, plus an index. Runs entirely in the browser on the
+ * Exporting applications, in one of two formats:
+ *
+ *   csv  one row per application: company, role, stage, fit, the job
+ *        description and the built resume as text. For a spreadsheet.
+ *   zip  one folder per application with the job description and the
+ *        resume as Markdown and RenderCV YAML, plus an index. For files.
+ * Runs entirely in the browser on the
  * applications the dashboard already holds, so an export costs no Netlify
  * invocation or Neon query.
  *
@@ -108,6 +113,50 @@ function csvField(value) {
 }
 
 /**
+ * Rows to CSV text. CRLF line ends and a BOM, so Excel opens it as UTF-8
+ * with the rows split; multi-line cells stay one cell because they're quoted.
+ */
+function toCsv(rows) {
+    return '\uFEFF' + rows.map(r => r.map(csvField).join(',')).join('\r\n') + '\r\n'
+}
+
+/** The export formats, in menu order. */
+export const EXPORT_FORMATS = [
+    { value: 'csv', label: 'CSV' },
+    { value: 'zip', label: 'ZIP' },
+]
+
+/**
+ * One row per application: who, where it stands, the fit, the posting and
+ * the built resume. The resume is the Markdown version — readable in a cell,
+ * and pasteable into a document as-is.
+ *
+ * Spreadsheet apps cap a cell at 32,767 characters. Nothing is cut here: the
+ * CSV holds every word, and an unusually long posting is the spreadsheet's
+ * limit to show, not this file's to hide.
+ *
+ * @param {object[]} apps  in the order they should be listed
+ * @returns {string}
+ */
+export function buildExportCsv(apps) {
+    const rows = [['company', 'role', 'stage', 'added', 'fit', 'fit_rationale', 'job_description', 'application']]
+    for (const app of list(apps)) {
+        const ja = app.response?.job_application ?? null
+        rows.push([
+            clean(app.companyName),
+            clean(app.jobTitle) || applicationLabel(app),
+            statusLabel(app.status),
+            isoDay(app.createdAt),
+            app.response?.fit_criteria?.level ?? '',
+            clean(app.response?.fit_criteria?.rationale),
+            clean(app.jobDescription),
+            ja ? resumeMarkdown(ja).trim() : '',
+        ])
+    }
+    return toCsv(rows)
+}
+
+/**
  * The files of an export, in archive order.
  *
  * Each application gets `<date>-<company>-<role>/` holding:
@@ -158,27 +207,30 @@ export function buildExportFiles(apps) {
 
 /**
  * The archive's file name, naming the filters so two exports on one day
- * don't read as the same thing: `cv-master-applied-target-strong-match-2026-12-14.zip`.
+ * don't read as the same thing: `cv-master-applied-target-strong-match-2026-12-14.csv`.
  *
  * @param {{ status?: string, fits?: string[], query?: string }} view
  */
-export function exportFileName(view = {}, now = new Date()) {
+export function exportFileName(view = {}, format = 'zip', now = new Date()) {
     const parts = [
         view.status && slugify(view.status),
         ...list(view.fits).map(f => (f === 'none' ? 'not-assessed' : slugify(f))),
         view.query && slugify(view.query),
     ].filter(Boolean)
     const label = parts.length ? parts.join('-') : 'all'
-    return `cv-master-${label}-${now.toISOString().slice(0, 10)}.zip`
+    const ext = format === 'csv' ? 'csv' : 'zip'
+    return `cv-master-${label}-${now.toISOString().slice(0, 10)}.${ext}`
 }
 
-/** Builds the archive and hands it to the browser as a download. */
-export function downloadExport(apps, view) {
-    const bytes = zipFiles(buildExportFiles(apps))
-    const url = URL.createObjectURL(new Blob([bytes], { type: 'application/zip' }))
+/** Builds the export in the chosen format and hands it to the browser as a download. */
+export function downloadExport(apps, view, format = 'csv') {
+    const blob = format === 'zip'
+        ? new Blob([zipFiles(buildExportFiles(apps))], { type: 'application/zip' })
+        : new Blob([buildExportCsv(apps)], { type: 'text/csv;charset=utf-8' })
+    const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
     a.href = url
-    a.download = exportFileName(view)
+    a.download = exportFileName(view, format)
     document.body.appendChild(a)
     a.click()
     a.remove()
