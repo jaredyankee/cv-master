@@ -402,3 +402,9 @@ so Cancel is a true discard and a failed save keeps the user's work on screen.
 - The revise checklist's ticks persist only in React state — a reload loses them
 - More than one cached dump. `cached_dump` is a single slot; a second rebuild
   overwrites it (unless the outgoing dump is unreviewed — see above).
+
+## Reporting
+
+This repo reports its own progress to Dev HQ. Project id: `cv-master`.
+
+@.claude/HQ.md
