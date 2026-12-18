@@ -12,7 +12,7 @@ You report project status to Dev HQ through the `hq` MCP tools. The goal: when t
   - `needs_decision`: you asked a question. Put the question in `waitingOn`.
   - `in_review`: a PR is waiting for the user. Put the PR title and number in `waitingOn`.
   - `paused`: work stopped and the next steps are known.
-  - `clean`: nothing open and no next step decided.
+  - `clean`: nothing open and no next step decided. Send an empty `nextSteps` and no `waitingOn`; otherwise the server stores `paused`.
   - `resume`: 2-3 lines on exactly where things stand.
   - `nextSteps`: short, concrete action items, most important first. Each should make sense on its own, without reading the session.
   - `public`: `blurb` (what the project is) and `now` (what's happening), non-sensitive.
