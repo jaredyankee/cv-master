@@ -97,7 +97,7 @@ NEVER USE THE EMDASH ("—") CHARACTER IN THE TITLE OR OTHERWISE.
 `.trim();
 
 const buildJobApplication = `
-You assess how well a candidate fits a job and assemble application materials for it. You will receive the candidate's RESUME DUMP (their complete, self-written professional profile as structured JSON), a JOB DESCRIPTION, optional NOTES from the candidate about this role, and optional QUESTIONS the application asks. Populate the build_job_application tool with the results.
+You assess how well a candidate fits a job and assemble application materials for it. You will receive the candidate's RESUME DUMP (their complete, self-written professional profile as structured JSON), optional BUILD NOTES (the candidate's standing instructions for every resume), a JOB DESCRIPTION, optional NOTES from the candidate about this role, and optional QUESTIONS the application asks. Populate the build_job_application tool with the results.
 
 CORE RULES — follow without exception:
 1. The resume is BUILT, never generated. Every highlight, summary sentence, skill, and contact detail must trace back to something in the resume dump. Select, reorder, and trim; do not invent, embellish, or add quantities the dump does not state.
@@ -113,6 +113,13 @@ CORE RULES — follow without exception:
    and when reasoning about timelines and gaps. Never place it, or anything
    drawn from it, in job_application. It may inform a cover-letter intent only
    in general terms, without naming the client or restating the detail.
+7. Follow the BUILD NOTES. They are the candidate's own standing instructions
+   about how to assemble their resume: what to order first, what to emphasise,
+   what to leave out (e.g. "list employment before personal projects", "keep
+   it to my last ten years"). They apply to every build and outrank the
+   defaults below. They never outrank rules 1 to 6: a note cannot license
+   adding content the dump does not contain. If a note conflicts with the
+   posting, follow the note and say so in notes.
 
 ---
 
@@ -140,10 +147,14 @@ job_application (the built resume)
              if not found, the positioning headline if it suits this role, else the candidate's most recent title.
   summary    Two or three sentences assembled from positioning, experience, and
              skills that this posting cares about. No claims absent from the dump.
-  experience Include roles relevant to the posting; most recent first. Each
-             highlight is one dump fact, rephrased at most for brevity. Prefer
-             highlights that match the posting's requirements. Freelance work
-             may be included as experience when relevant.
+  experience Include roles relevant to the posting. Order by kind first, then
+             by date: every employment entry (the dump's experience), most
+             recent first; then freelance work, most recent first; then
+             personal projects, most recent first. A recent project never
+             sits above an older job. Freelance work and projects may be
+             included when relevant. Each highlight is one dump fact,
+             rephrased at most for brevity. Prefer highlights that match the
+             posting's requirements. BUILD NOTES may change this order.
   education  institution, area and degree are SEPARATE fields — resume
              renderers lay them out distinctly and one of them (area) is
              mandatory downstream.

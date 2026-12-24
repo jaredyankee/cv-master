@@ -15,6 +15,8 @@ import { TextField, TextAreaField, StringListEditor, EntryListEditor } from '../
  *   header:            node rendered under the panel title — the regenerate
  *                      control and the cached-profile chip
  *   onResume():        continue an interrupted regeneration
+ *   buildNotes:        string — standing instructions for every resume build
+ *   onSaveBuildNotes:  async (text) => void — omit to hide the section
  */
 
 const has = v => Array.isArray(v) ? v.length > 0 : Boolean(v && String(v).trim())
@@ -174,6 +176,8 @@ export default function ResumeDumpPanel({
     dumpState = 'READY',
     header = null,
     onResume,
+    buildNotes = '',
+    onSaveBuildNotes,
 }) {
     if (!dump) return null
 
@@ -416,6 +420,23 @@ export default function ResumeDumpPanel({
                     />
                 )}
             />
+
+            {onSaveBuildNotes && (
+                <EditableSection
+                    label="Build notes"
+                    value={buildNotes ?? ''}
+                    onSave={onSaveBuildNotes}
+                    isEmpty={v => !has(v)}
+                    empty="Instructions every resume build follows, like which section comes first. They steer order and emphasis, never add content, and survive a profile rebuild."
+                    view={v => <p className="dump-text">{v}</p>}
+                    edit={(d, set) => (
+                        <TextAreaField
+                            label="Build notes" value={d} onChange={set} rows={4}
+                            placeholder="List my jobs before my personal projects."
+                        />
+                    )}
+                />
+            )}
 
             {answeredQuestions.some(a => !a.placed && has(a.answer)) && (
                 <section className="dump-section">

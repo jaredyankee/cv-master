@@ -24,6 +24,7 @@ import { bodyTooLarge } from "../../private/lib/limits.js";
  *   body: { action: "regenerate", mode: "NEW" | "REVISE" }
  *         { action: "recover" }      — put the cached profile back
  *         { action: "clear-cache" }  — drop the cached profile
+ *         { action: "build-notes", notes }  — save the standing build instructions
  *
  * 401 without a valid Neon Auth token; 500 if the function has no NEON_AUTH_BASE_URL.
  */
