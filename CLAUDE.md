@@ -385,6 +385,10 @@ selection and order, but it never licenses content the dump lacks. Only the
 resume build reads it. The hiring review never sees it, on purpose: that call
 reads only what a hiring manager would.
 
+The build's default order for `experience` is by kind, then date: employment,
+then freelance, then projects, each most recent first. Build notes can
+override it.
+
 ## Context-only entries
 
 Any entry in `experience`, `freelance` or `projects` can carry

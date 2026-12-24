@@ -147,10 +147,14 @@ job_application (the built resume)
              if not found, the positioning headline if it suits this role, else the candidate's most recent title.
   summary    Two or three sentences assembled from positioning, experience, and
              skills that this posting cares about. No claims absent from the dump.
-  experience Include roles relevant to the posting; most recent first. Each
-             highlight is one dump fact, rephrased at most for brevity. Prefer
-             highlights that match the posting's requirements. Freelance work
-             may be included as experience when relevant.
+  experience Include roles relevant to the posting. Order by kind first, then
+             by date: every employment entry (the dump's experience), most
+             recent first; then freelance work, most recent first; then
+             personal projects, most recent first. A recent project never
+             sits above an older job. Freelance work and projects may be
+             included when relevant. Each highlight is one dump fact,
+             rephrased at most for brevity. Prefer highlights that match the
+             posting's requirements. BUILD NOTES may change this order.
   education  institution, area and degree are SEPARATE fields — resume
              renderers lay them out distinctly and one of them (area) is
              mandatory downstream.
