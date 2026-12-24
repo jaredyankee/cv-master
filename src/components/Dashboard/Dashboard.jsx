@@ -60,6 +60,8 @@ function saveSection(section) {
  *   onCreateApplication(input) → Application  — input: { jobDescription, notes, questions }
  *   onEditProfile()        — go back to the review step
  *   onSaveDump(patch)      — optional; persists a partial dump edit
+ *   buildNotes             — string — standing instructions for every resume build
+ *   onSaveBuildNotes(text) — optional; async, throws on failure
  *   onSaveResume(id, ja)   — optional; persists an edited built resume
  *   statuses               — string[] — the lifecycle stages, in order
  *   onSetStatus(id, s)     — optional; moves one application along the lifecycle
@@ -97,6 +99,8 @@ export default function Dashboard({
     onCreateApplication,
     onEditProfile,
     onSaveDump,
+    buildNotes = '',
+    onSaveBuildNotes,
     onSaveResume,
     statuses = [],
     onSetStatus,
@@ -327,6 +331,8 @@ export default function Dashboard({
                 dump={resumeDump}
                 answeredQuestions={answeredQuestions}
                 onSave={onSaveDump}
+                buildNotes={buildNotes}
+                onSaveBuildNotes={onSaveBuildNotes}
                 dumpState={dumpState}
                 header={dumpHeader}
                 onResume={onResumeRegeneration}
@@ -437,6 +443,8 @@ export default function Dashboard({
                                     dump={resumeDump}
                                     answeredQuestions={answeredQuestions}
                                     onSave={onSaveDump}
+                                    buildNotes={buildNotes}
+                                    onSaveBuildNotes={onSaveBuildNotes}
                                     dumpState={dumpState}
                                     header={dumpHeader}
                                     onResume={onResumeRegeneration}
