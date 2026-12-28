@@ -77,7 +77,7 @@ const str = v => (typeof v === "string" ? v.trim() : "")
  * The dump goes in a cache-marked system block: a user firing off several
  * applications in a row re-reads it from cache instead of paying for it again.
  */
-export function buildRequest(dump, { jobDescription, notes = "", questions = [] }) {
+export function buildRequest(dump, { jobDescription, notes = "", questions = [], buildNotes = "" }) {
     const sections = [
         `JOB DESCRIPTION:\n${str(jobDescription)}`,
     ]
@@ -93,6 +93,11 @@ export function buildRequest(dump, { jobDescription, notes = "", questions = [] 
         system: [
             SYSTEM_PROMPTS.BUILD_JOB_APPLICATION,
             `RESUME DUMP (the candidate's complete profile, JSON):\n${JSON.stringify(dump, null, 2)}`,
+            // Standing instructions, the same for every build, so they sit
+            // with the dump in the cacheable system prompt.
+            ...(n.text(buildNotes)
+                ? [`BUILD NOTES (the candidate's standing instructions for every resume):\n${n.text(buildNotes)}`]
+                : []),
         ].join("\n\n"),
         user: sections.join("\n\n"),
     }
@@ -187,7 +192,9 @@ export const createJobApplication = async (apiKey, payload, provider) => {
     if (!dumpRow) return { ok: false, error: "No resume dump on file for this user" }
     const dump = shapeDump(dumpRow)
 
-    const { system, user } = buildRequest(dump, { jobDescription, notes, questions })
+    const { system, user } = buildRequest(dump, {
+        jobDescription, notes, questions, buildNotes: dumpRow.build_notes ?? "",
+    })
 
     // Judgment-heavy: assembling a resume and scoring fit is where the
     // frontier model earns its price.

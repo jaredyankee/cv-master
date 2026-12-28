@@ -8,6 +8,7 @@ import {
     finalizeResumeDumpDiff,
     cacheAndResetResumeDump,
     clearCachedDump,
+    saveBuildNotes,
 } from "../db/resume-dump.js";
 import { ensureUser, saveApiKey, getKeyStatus } from "../db/users.js";
 import { structured } from "../lib/providers/index.js";
@@ -94,6 +95,9 @@ export const getResumeDump = async (user_id) => {
         // private/db/cover-letter.js.
         letter_blocks: row.letter_blocks ?? [],
         letter_review: row.letter_review ?? null,
+        // Standing instructions for resume builds. Outside the dump for the
+        // same reason as the letter bank: a rebuild must not clear them.
+        build_notes: row.build_notes ?? "",
         ...(await keyStatusFields(user_id)),
     }
 }
@@ -200,6 +204,23 @@ export const clearDumpCache = async (userId) => {
     return { ok: true, data: dumpStateResponse(row) }
 }
 
+/**
+ * Saves the user's build notes: standing instructions every resume build
+ * follows ("list jobs before personal projects"). Empty clears them.
+ *
+ * @param {string} userId
+ * @param {unknown} notes
+ */
+export const updateBuildNotes = async (userId, notes) => {
+    if (!userId) return { ok: false, error: "User id is missing" }
+    if (notes != null && typeof notes !== "string") {
+        return { ok: false, error: "notes must be a string" }
+    }
+    const row = await saveBuildNotes(userId, text(notes) || null)
+    if (!row) return { ok: false, error: "No resume dump on file for this user" }
+    return { ok: true, data: { build_notes: row.build_notes ?? "" } }
+}
+
 /** The slice of a dump row the lifecycle endpoints hand back to the client. */
 const dumpStateResponse = (row) => ({
     resume_dump: shapeDump(row),
@@ -223,6 +244,7 @@ export const runDumpAction = async (userId, body) => {
         case "regenerate":  return startDumpRegeneration(userId, body?.mode)
         case "recover":     return recoverCachedDump(userId)
         case "clear-cache": return clearDumpCache(userId)
+        case "build-notes": return updateBuildNotes(userId, body?.notes)
         default:
             return { ok: false, error: `Unknown action: ${action ?? "(none)"}` }
     }

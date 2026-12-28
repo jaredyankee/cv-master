@@ -137,6 +137,7 @@ const dumpLoad = () => ({
         has_api_key: true,
         letter_blocks: clone(state.blocks),
         letter_review: clone(state.review),
+        build_notes: state.buildNotes ?? '',
     },
 })
 
@@ -185,6 +186,11 @@ export async function demoRequest(endpoint, method, payload) {
             state.dump = { ...state.dump, ...clone(payload?.resume_dump ?? {}) }
             return reply(200, { ok: true, data: { resume_dump: clone(state.dump) } })
         case 'POST /resume-dump':
+            if (payload?.action === 'build-notes') {
+                state.buildNotes = typeof payload.notes === 'string' ? payload.notes.trim() : ''
+                return reply(200, { ok: true, data: { build_notes: state.buildNotes } })
+            }
+            return reply(400, { message: 'Rebuilding the profile is turned off in the demo.' })
         case 'POST /resume-dump-background':
             return reply(400, { message: 'Rebuilding the profile is turned off in the demo.' })
 

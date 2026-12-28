@@ -369,6 +369,26 @@ automatically (rule 5). `POST /resume-review-background { applicationId,
 reviewId }` re-runs it on request; the automatic pass uses id `"auto"`. A
 failed review never fails the application.
 
+## Build notes
+
+`resume_dumps.build_notes` is free text: the user's standing instructions for
+every resume build ("list employment before personal projects"). Like the
+letter bank, it sits on the dump row but outside the dump. `shapeDump` leaves
+it out, and a rebuild doesn't clear it, since it was never part of
+`source_text`. It arrives with `GET /resume-dump`. `POST /resume-dump
+{ action: 'build-notes', notes }` saves it, and an empty string clears it.
+
+`buildRequest` puts it in the system prompt after the dump: it is the same for
+every build, so it caches with the dump. The build prompt ranks it above the
+default ordering and emphasis rules and below rules 1–6. A note can steer
+selection and order, but it never licenses content the dump lacks. Only the
+resume build reads it. The hiring review never sees it, on purpose: that call
+reads only what a hiring manager would.
+
+The build's default order for `experience` is by kind, then date: employment,
+then freelance, then projects, each most recent first. Build notes can
+override it.
+
 ## Context-only entries
 
 Any entry in `experience`, `freelance` or `projects` can carry

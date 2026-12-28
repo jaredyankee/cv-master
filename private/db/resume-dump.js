@@ -84,6 +84,7 @@ export const getResumeDumpByUser = async (user_id) => {
             d.cached_at,
             d.letter_blocks,
             d.letter_review,
+            d.build_notes,
             diff.id        AS diff_id,
             diff.finalized AS diff_finalized,
             diff.revisions,
@@ -353,4 +354,22 @@ export const insertResumeDumpDiff = async (user_id, resume_dump_id, revisions, q
     `;
 
     return row
+}
+
+/**
+ * Replaces the user's build notes. Touches nothing else on the row: the
+ * notes steer how a resume is assembled and have no bearing on the dump's
+ * review or rebuild state.
+ *
+ * @param {string} user_id
+ * @param {string|null} build_notes  null clears them
+ * @returns {Promise<{ build_notes: string|null } | null>} null when the user has no dump row
+ */
+export const saveBuildNotes = async (user_id, build_notes) => {
+    const [row] = await sql`
+        UPDATE resume_dumps SET build_notes = ${build_notes}
+        WHERE user_id = ${user_id}
+        RETURNING build_notes
+    `
+    return row ?? null
 }

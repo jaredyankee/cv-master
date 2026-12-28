@@ -115,6 +115,9 @@ function Workspace({ user, onSignOut }) {
     // dump load; see private/db/cover-letter.js for why they aren't in it.
     const [letterBank, setLetterBank]     = useState({ blocks: [], review: null })
     const [letterReview, setLetterReview] = useState({ running: false, startedAt: null, error: null })
+    // Standing instructions for every resume build. Also outside the dump, so
+    // a rebuild keeps them.
+    const [buildNotes, setBuildNotes]     = useState('')
 
     // Dump lifecycle. `hasDump` is the row's existence, which is the only
     // thing that means "this user has dumped before" — a regenerate empties
@@ -178,6 +181,7 @@ function Workspace({ user, onSignOut }) {
                     cached_at = null, provider: storedProvider = 'anthropic',
                     configured_providers = [],
                     letter_blocks = [], letter_review = null,
+                    build_notes = '',
                 } = result.data
 
                 setHasDump(true)
@@ -188,6 +192,7 @@ function Workspace({ user, onSignOut }) {
                 setConfiguredProviders(configured_providers)
                 setResumeDump(resume_dump)
                 setLetterBank({ blocks: letter_blocks ?? [], review: letter_review })
+                setBuildNotes(build_notes ?? '')
                 // keep the review payload so "Edit profile" can reopen it
                 setOnboardingResponse({ resume_dump, revisions, questions })
                 // Reloading mid-revise should land back on the same worklist.
@@ -374,6 +379,18 @@ function Workspace({ user, onSignOut }) {
         const body = await res.json()
         // Trust the server's copy: it normalized and trimmed what we sent.
         setResumeDump(body?.data?.resume_dump ?? next)
+    }
+
+    /** Saves the build notes every resume build follows. Throws on failure. */
+    async function handleSaveBuildNotes(notes) {
+        const res = await appRequest("/resume-dump", "POST", null, { action: "build-notes", notes })
+        if (!res.ok) {
+            let message = `Save failed (${res.status})`
+            try { message = (await res.json()).message ?? message } catch { /* no body */ }
+            throw new Error(message)
+        }
+        const body = await res.json()
+        setBuildNotes(body?.data?.build_notes ?? notes)
     }
 
     /** Persists an edited built resume for one application. */
@@ -803,6 +820,8 @@ function Workspace({ user, onSignOut }) {
                 onCreateApplication={handleCreateApplication}
                 onEditProfile={() => setView(onboardingResponse ? 'review' : 'onboarding')}
                 onSaveDump={handleSaveDump}
+                buildNotes={buildNotes}
+                onSaveBuildNotes={handleSaveBuildNotes}
                 onSaveResume={handleSaveResume}
                 statuses={statuses}
                 onSetStatus={handleSetStatus}
