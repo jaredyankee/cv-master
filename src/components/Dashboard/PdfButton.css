@@ -1,0 +1,36 @@
+.pdf-control {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.pdf-theme {
+  padding: 3px 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-raised);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 10.5px;
+}
+
+.pdf-theme:disabled { opacity: 0.4; }
+
+/* RenderCV's messages are several lines ("field: problem"); keep them. */
+.pdf-error {
+  flex-basis: 100%;
+  color: var(--error);
+  font-size: 12px;
+  white-space: pre-line;
+  text-align: right;
+}
+
+.resume-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}

@@ -67,6 +67,7 @@ npx netlify dev           # serves the Vite app and the functions together
 | `NEON_AUTH_BASE_URL` | functions | Neon Auth base URL, from Neon console → Auth → Configuration. Used as the JWT issuer |
 | `NEON_AUTH_JWKS_URL` | functions, optional | Defaults to `<NEON_AUTH_BASE_URL>/.well-known/jwks.json` |
 | `ALLOWED_EMAILS` | functions, optional | Limits who may use the deployment. Unset means anyone who can sign in. See [Limiting access](#limiting-access) |
+| `RENDER_SERVICE_URL` / `RENDER_SERVICE_TOKEN` | functions, optional | The RenderCV service behind **Download PDF**, and the shared secret it checks. Unset means the button reports that PDFs aren't set up. See [`render-service/`](render-service/README.md) |
 | `VITE_NEON_AUTH_URL` | front end | Same value as `NEON_AUTH_BASE_URL`, baked into the browser build |
 | `VITE_CURRENT_ENVIRONMENT` | front end | Set to `localenvironment` to point the app at `netlify dev` |
 

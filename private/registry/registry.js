@@ -22,6 +22,7 @@ import {
 } from "../objects/job-search.js";
 import { getAiStatus } from "../objects/ai-status.js";
 import { reviewBuiltResume } from "../objects/hiring-review.js";
+import { renderApplicationPdf } from "../objects/resume-pdf.js";
 import {
     getLetterBankState,
     saveLetterBank,
@@ -46,6 +47,7 @@ registry.set("job-application:STAT", saveJobApplicationStatus);   // user moves 
 registry.set("job-application:DEL",  removeJobApplication);       // user deletes it
 registry.set("job-application:LETTER", saveCoverLetter);          // user edits to the built cover letter
 registry.set("job-application:REVIEW", reviewBuiltResume);       // background: hiring manager review, on request
+registry.set("job-application:PDF",  renderApplicationPdf);      // the built resume as a PDF, via the RenderCV service
 
 registry.set("cover-letter:GET",    getLetterBankState);     // the paragraph bank and its latest review
 registry.set("cover-letter:PUT",    saveLetterBank);         // user edits to the bank

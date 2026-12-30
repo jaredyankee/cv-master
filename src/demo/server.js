@@ -194,6 +194,9 @@ export async function demoRequest(endpoint, method, payload) {
         case 'POST /resume-dump-background':
             return reply(400, { message: 'Rebuilding the profile is turned off in the demo.' })
 
+        case 'GET /resume-pdf':
+            return reply(501, { message: 'PDF rendering needs the render service, which the demo does not run.' })
+
         case 'GET /job-application': {
             if (!q.id) return reply(200, { applications: clone(state.apps), statuses: F.STATUSES, nextOffset: null })
             const app = state.apps.find(a => a.id === q.id)

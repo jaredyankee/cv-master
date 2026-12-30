@@ -1,0 +1,12 @@
+# Rendered once per theme at image build, so the Typst packages RenderCV
+# imports are downloaded into the image rather than on a user's first click.
+cv:
+  name: Warm Up
+  sections:
+    experience:
+      - company: Example
+        position: Example
+        start_date: "2020-01"
+        end_date: present
+        highlights:
+          - Example

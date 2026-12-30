@@ -9,6 +9,7 @@ import HiringReview from './HiringReview'
 import { TextField, TextAreaField, EntryListEditor } from '../common/fields'
 import { BUILD_PHRASES } from '../common/phrases'
 import { toRenderCvYaml } from '../../lib/resumeYaml'
+import PdfButton from './PdfButton'
 import { applicationLabel, formatDate, analysisState } from './applicationUtils'
 import { WARN_ON_FIT } from '../../schemas/jobApplication'
 
@@ -272,6 +273,13 @@ export default function ApplicationDetail({
     const { fit_criteria, job_application: ja, cover_letter: cl, answers = [], ai_filter } = response ?? {}
     const aiNotes = response?.notes
 
+    const resumeActions = (
+        <span className="resume-actions">
+            <CopyButton text={() => toRenderCvYaml(ja)} label="Copy as YAML" copiedLabel="Copied" />
+            <PdfButton applicationId={application.id} />
+        </span>
+    )
+
     return (
         <div className="detail">
             <div className="detail-topline">
@@ -335,7 +343,7 @@ export default function ApplicationDetail({
                             framed
                             value={ja}
                             onSave={onSaveResume}
-                            action={<CopyButton text={() => toRenderCvYaml(ja)} label="Copy as YAML" copiedLabel="Copied" />}
+                            action={resumeActions}
                             view={v => <BuiltResume ja={v} />}
                             edit={(d, set) => <BuiltResumeEditor draft={d} setDraft={set} />}
                         />
@@ -343,7 +351,7 @@ export default function ApplicationDetail({
                         <Section
                             label="Built resume"
                             className="block-framed"
-                            action={<CopyButton text={() => toRenderCvYaml(ja)} label="Copy as YAML" copiedLabel="Copied" />}
+                            action={resumeActions}
                         >
                             <BuiltResume ja={ja} />
                         </Section>

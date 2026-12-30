@@ -389,6 +389,39 @@ The build's default order for `experience` is by kind, then date: employment,
 then freelance, then projects, each most recent first. Build notes can
 override it.
 
+## PDF rendering
+
+**Download PDF** on a built resume renders it with RenderCV. RenderCV is
+Python and Netlify functions are not, so it runs as its own small service in
+`render-service/`: a stdlib HTTP server around the `rendercv` CLI, in a
+container, deployed wherever the owner likes. It is the one piece of this repo
+that is not on Netlify.
+
+`GET /resume-pdf?id=…&theme=…` (synchronous; no model call, and a warm render
+takes about a second) → `renderApplicationPdf` loads the application, builds
+the YAML with `toRenderCvDocument` (`src/lib/resumeYaml.js`, the same
+module the Copy as YAML and Export buttons use, so the PDF is that YAML), and
+POSTs it to `RENDER_SERVICE_URL/render` with `RENDER_SERVICE_TOKEN`. The
+service never sees a user. It only trusts the token, and it refuses every
+request while its token is unset.
+
+- **Themes** are an allowlist (`RENDERCV_THEMES`). `pickTheme` maps anything
+  else to `classic`, so no client text reaches the YAML's `design` block. The
+  Dockerfile renders every theme once at build time to download the Typst
+  packages RenderCV imports into the image. Keep the two lists in step.
+- **RenderCV pins.** `render-service/requirements.txt` pins the version; an
+  upgrade can change the YAML schema and the Typst package it imports.
+- **Errors.** RenderCV's validation table becomes short `field: problem`
+  lines, returned as a 422 and shown under the button. The service and the
+  function log status and timing only, never the YAML or RenderCV's text,
+  which both quote the profile.
+- **Phones.** RenderCV accepts only international numbers. `internationalPhone`
+  adds `+1` to a ten-digit North American number and leaves everything else
+  alone, since guessing a country code would be inventing it. Any other
+  domestic format comes back as a `cv.phone` 422.
+- **Cold starts.** A scaled-to-zero instance can miss the function's 8.5 s
+  deadline. That's a 504, which the button retries once.
+
 ## Context-only entries
 
 Any entry in `experience`, `freelance` or `projects` can carry

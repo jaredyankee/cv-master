@@ -241,6 +241,23 @@ function highlightLines(highlights, indent) {
 }
 
 /**
+ * RenderCV validates phone numbers and accepts only international format
+ * ("+1 415 555 2671"); "(415) 555-2671" fails the whole render. A bare
+ * ten-digit number, or eleven starting with 1, is a North American number
+ * written domestically, so it gains its +1. Anything else is passed through
+ * untouched: guessing another country's code would be inventing it.
+ */
+export function internationalPhone(value) {
+    const s = clean(value)
+    if (s.startsWith('+')) return s
+    const digits = s.replace(/\D/g, '')
+    const national = digits.length === 11 && digits.startsWith('1') ? digits.slice(1) : digits
+    // Letters or an extension mean it isn't a plain number; leave it alone.
+    if (national.length !== 10 || /[a-z]/i.test(s)) return s
+    return `+1 ${national.slice(0, 3)} ${national.slice(3, 6)} ${national.slice(6)}`
+}
+
+/**
  * @param {object} jobApplication  the `job_application` object from a JobApplicationResponse
  * @returns {string} RenderCV-compatible YAML, newline-terminated
  */
@@ -328,7 +345,7 @@ export function toRenderCvYaml(jobApplication) {
     // ── contact block (after sections, matching the RenderCV samples) ──
     if (has(contact.location)) out.push(`${IND}location: ${scalar(contact.location)}`)
     if (has(contact.email))    out.push(`${IND}email: ${scalar(contact.email)}`)
-    if (has(contact.phone))    out.push(`${IND}phone: ${quoted(contact.phone)}`)
+    if (has(contact.phone))    out.push(`${IND}phone: ${quoted(internationalPhone(contact.phone))}`)
 
     const { website, socials } = splitLinks(contact.links)
     if (website) out.push(`${IND}website: ${scalar(website)}`)
@@ -341,4 +358,32 @@ export function toRenderCvYaml(jobApplication) {
     }
 
     return out.join('\n') + '\n'
+}
+
+// ── Full RenderCV document ───────────────────────────────────
+
+/**
+ * RenderCV's built-in themes, as of the version pinned in
+ * render-service/requirements.txt. The render service bakes each one's Typst
+ * packages into its image, so this list and the Dockerfile's must match.
+ */
+export const RENDERCV_THEMES = [
+    'classic', 'ember', 'engineeringclassic', 'engineeringresumes',
+    'harvard', 'ink', 'moderncv', 'opal', 'sb2nov',
+]
+
+export const DEFAULT_THEME = 'classic'
+
+/** A theme name from the list, or the default. Never passes through unknown text. */
+export function pickTheme(theme) {
+    return RENDERCV_THEMES.includes(theme) ? theme : DEFAULT_THEME
+}
+
+/**
+ * A complete RenderCV input file: a `design` block choosing the theme, then
+ * the same `cv:` block toRenderCvYaml produces. This is what the render
+ * service turns into a PDF.
+ */
+export function toRenderCvDocument(jobApplication, { theme } = {}) {
+    return `design:\n${IND}theme: ${pickTheme(theme)}\n${toRenderCvYaml(jobApplication)}`
 }
